@@ -1,0 +1,6 @@
+{
+  "name": "E-Commerce Recommendation Engine",
+  "description": "An interactive full-stack e-commerce recommendation engine that implements content-based filtering, user collaborative filtering, and real-time interaction matrices with structured data visualization and AI explanations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
