@@ -48,4 +48,4 @@ The goal of this project is to showcase the implementation of modern recommendat
 
 Short GitHub Repository Description
 
-AI-powered E-Commerce Recommendation Engine that delivers personalized product suggestions using collaborative filtering, content-based filtering, and machine learning techniques. 🚀🤖📈
+AI-powered E-Commerce Recommendation Engine that delivers personalized product suggestions using collaborative filtering, content-based filtering, and machine learning techniques. 
