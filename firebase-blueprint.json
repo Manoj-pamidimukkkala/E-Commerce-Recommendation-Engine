@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents an e-commerce customer within the system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique user ID matching their authenticated UID." },
+        "name": { "type": "string", "description": "The full name of the user." },
+        "role": { "type": "string", "description": "A biographical text or role." },
+        "avatar": { "type": "string", "description": "Emoji character or icon representing the user profile." },
+        "preferredCategories": { "type": "array", "description": "E-commerce category segments the user prefers." }
+      },
+      "required": ["id", "name", "role", "avatar", "preferredCategories"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "An e-commerce item available in the recommendation catalog.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the product." },
+        "name": { "type": "string", "description": "Title of the item." },
+        "category": { "type": "string", "description": "Product category (e.g., Electronics, Kitchen)." },
+        "tags": { "type": "array", "description": "Categorical metadata tags used for TF-IDF content vectors." },
+        "price": { "type": "number", "description": "The price in dollars." },
+        "description": { "type": "string", "description": "Detailed marketing copy." },
+        "features": { "type": "array", "description": "Key bullet points of features." }
+      },
+      "required": ["id", "name", "category", "tags", "price", "description", "features"]
+    },
+    "Interaction": {
+      "title": "Interaction",
+      "description": "An action or explicit feedback recorded from a user on a product.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique key or combination of userId + productId + type." },
+        "userId": { "type": "string", "description": "Ref to User." },
+        "productId": { "type": "string", "description": "Ref to Product." },
+        "type": { "type": "string", "enum": ["view", "cart", "purchase", "rate"], "description": "The telemetry action type." },
+        "rating": { "type": "number", "description": "Explicit star rating between 1 and 5 (if type is rate)." },
+        "timestamp": { "type": "number", "description": "Epoch millisecond when the action was recorded." }
+      },
+      "required": ["id", "userId", "productId", "type", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stored profiles of authenticated or simulated users."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "The shared catalog of products mapped to feature vectors."
+    },
+    "/interactions/{interactionId}": {
+      "schema": "Interaction",
+      "description": "Global user interaction history feed."
+    }
+  }
+}

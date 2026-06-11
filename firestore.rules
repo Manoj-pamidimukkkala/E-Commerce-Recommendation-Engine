@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 2. Users Collection Rules
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(userId) && 
+        request.resource.data.keys().hasAll(['id', 'name', 'role', 'avatar', 'preferredCategories']) &&
+        request.resource.data.keys().size() == 5 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() <= 100 &&
+        request.resource.data.role is string &&
+        request.resource.data.role.size() <= 200 &&
+        request.resource.data.avatar is string &&
+        request.resource.data.avatar.size() <= 10 &&
+        request.resource.data.preferredCategories is list &&
+        request.resource.data.preferredCategories.size() <= 10;
+    }
+
+    // 3. Products Collection Rules
+    // To allow sandbox bootstrapping, authenticated users are permitted to create products, but they are read-only once written
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+        request.resource.data.keys().hasAll(['id', 'name', 'category', 'tags', 'price', 'description', 'features']) &&
+        request.resource.data.keys().size() == 7 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() <= 200 &&
+        request.resource.data.category is string &&
+        request.resource.data.category.size() <= 100 &&
+        request.resource.data.tags is list &&
+        request.resource.data.tags.size() <= 12 &&
+        request.resource.data.price is number &&
+        request.resource.data.description is string &&
+        request.resource.data.description.size() <= 1000 &&
+        request.resource.data.features is list &&
+        request.resource.data.features.size() <= 12;
+      
+      allow update, delete: if false;
+    }
+
+    // 4. Interactions Collection Rules
+    match /interactions/{interactionId} {
+      // Allow reading interaction logs to generate collaborative predictions across peers
+      allow read: if isSignedIn();
+      
+      // Let any signed in user create new explicit rating / action tracks
+      allow create: if isSignedIn() &&
+        request.resource.data.keys().hasAll(['id', 'userId', 'productId', 'type', 'timestamp']) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.type in ['view', 'cart', 'purchase', 'rate'] &&
+        request.resource.data.productId is string &&
+        request.resource.data.timestamp is number &&
+        (
+          !request.resource.data.keys().hasAny(['rating']) || 
+          (request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5)
+        );
+
+      allow update, delete: if false;
+    }
+  }
+} rules_version = '2';
